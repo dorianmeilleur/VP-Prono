@@ -1329,6 +1329,20 @@ html[data-enter] .evo-line{animation:draw 1.3s cubic-bezier(.22,1,.36,1) backwar
 .h2h-row em{font-style:normal;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.h2h-row span{font-weight:600;color:var(--muted)}.h2h-row span.w{color:var(--ok);font-weight:700}
 .cd-unit{padding:.6rem 1rem .5rem;min-width:4.4rem}
 .cd-num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;will-change:transform,opacity}
+
+  /* Alerte de clôture (rappels automatiques) */
+  #deadlineAlert { position: fixed; top: 72px; right: 1.25rem; z-index: 700; width: min(340px, calc(100vw - 2rem));
+    display: none; align-items: flex-start; gap: .75rem; padding: .95rem 1rem;
+    background: var(--surface2); border: 1px solid rgba(242,178,76,.35); border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+  #deadlineAlert.show { display: flex; }
+  .da-text { flex: 1; font-size: .9rem; line-height: 1.4; }
+  .da-title { font-weight: 650; margin-bottom: .15rem; }
+  .da-actions { margin-top: .65rem; }
+  .da-btn { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: .45rem 1rem; font-size: .85rem; font-weight: 600; cursor: pointer; }
+  .da-btn:hover { filter: brightness(1.12); }
+  .da-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: .1rem .25rem; }
+  .da-close:hover { color: var(--text); }
+  @media (max-width: 700px) { #deadlineAlert { top: 64px; right: 1rem; left: 1rem; width: auto; } }
 </style>
 </head>
 <body>
@@ -2004,6 +2018,7 @@ onSnapshot(collection(db,'users'), snap => {
 }, e=>{ console.warn('users snap error',e); setSyncError(); refresh(); });
 
 onSnapshot(collection(db,'bets'), snap => {
+  window._betsLoaded = true;
   state.bets = {};
   snap.docs.forEach(d => {
     const {userId,raceId,...rest} = d.data();
@@ -2015,10 +2030,11 @@ onSnapshot(collection(db,'bets'), snap => {
 
 onSnapshot(doc(db,'meta','seasonResults'), snap=>{
   state.seasonResults = snap.exists() ? snap.data() : null;
-  renderIfOnProfile();
+  refresh();
 });
 
 onSnapshot(collection(db,'results'), snap => {
+  window._resultsLoaded = true;
   state.results = {};
   snap.docs.forEach(d=>{ state.results[d.id]=d.data(); });
   refresh(); setSynced();
@@ -2130,29 +2146,37 @@ function calcPts(bet, res){
   return p;
 }
 
-function calcSeasonPts(uid){
+function calcSeasonPtsBySport(uid, sport){
   const sb = state.users.find(u=>u.id===uid)?.seasonBets;
   const sr = state.seasonResults;
   if(!sb || !sr) return 0;
   let p = 0;
-  if(sb.f1Champ  && sb.f1Champ  === sr.f1Champ)  p += SEASON_BET_PTS.champ;
-  if(sb.f1Team   && sb.f1Team   === sr.f1Team)    p += SEASON_BET_PTS.team;
-  if(sb.mgpChamp && sb.mgpChamp === sr.mgpChamp)  p += SEASON_BET_PTS.champ;
-  if(sb.mgpTeam  && sb.mgpTeam  === sr.mgpTeam)   p += SEASON_BET_PTS.team;
+  if(sport==='f1'){
+    if(sb.f1Champ  && sb.f1Champ  === sr.f1Champ)  p += SEASON_BET_PTS.champ;
+    if(sb.f1Team   && sb.f1Team   === sr.f1Team)   p += SEASON_BET_PTS.team;
+  } else {
+    if(sb.mgpChamp && sb.mgpChamp === sr.mgpChamp) p += SEASON_BET_PTS.champ;
+    if(sb.mgpTeam  && sb.mgpTeam  === sr.mgpTeam)  p += SEASON_BET_PTS.team;
+  }
   return p;
 }
 
+function calcSeasonPts(uid){
+  return calcSeasonPtsBySport(uid,'f1') + calcSeasonPtsBySport(uid,'motogp');
+}
+
+// Points d'un sport = courses + paris de saison de ce sport
 function totalPtsBySport(uid, sport) {
   const races = ALL_RACES.filter(r => r.sport === sport);
   return races.reduce((s, r) => {
     const bet = (state.bets[uid]||{})[r.id];
     const res = state.results[r.id];
     return s + (bet && res ? calcPts(bet, res) : 0);
-  }, 0);
+  }, 0) + calcSeasonPtsBySport(uid, sport);
 }
 
 function totalPts(uid) {
-  return totalPtsBySport(uid, 'f1') + totalPtsBySport(uid, 'motogp') + calcSeasonPts(uid);
+  return totalPtsBySport(uid, 'f1') + totalPtsBySport(uid, 'motogp');
 }
 
 function sportPts(uid) { return totalPtsBySport(uid, state.currentSport); }
@@ -2332,7 +2356,6 @@ function buildCard(r, uid, sp) {
     + previewHtml
     + '<div style="display:flex;flex-wrap:wrap">'
     + '<button class="rc-sessions-btn" onclick="event.stopPropagation();openSessionModal(\'' + r.id + '\')" title="Résultats des sessions">📋 Sessions</button>'
-    + (!hasRes && !closed ? '<button class="rc-reminder-btn' + (getReminderActive(r.id) ? ' active' : '') + '" id="remBtn_' + r.id + '" onclick="event.stopPropagation();openReminderModal(\'' + r.id + '\')" title="Rappel avant clôture">🔔 Rappel</button>' : '')
     + '</div>'
     + '</div>';
 }
@@ -4264,6 +4287,7 @@ window._moduleState = state;
 window._calcPts = calcPts;
 window._totalPts = totalPts;
 window.ALL_RACES = ALL_RACES;
+window.toast = toast;
 // _badgeCheck will be set by the badge script once loaded
 // The module calls it through window so the badge script can define it freely
 window._badgeCheck = window._badgeCheck || null;
@@ -4466,249 +4490,129 @@ window.betNextGp=function(){
   </div>
 </div>
 
-<!-- REMINDER MODAL -->
-<div id="reminderModal">
-  <div class="rm-box">
-    <div class="rm-title">🔔 Rappel avant clôture</div>
-    <div class="rm-sub" id="rmRaceName">Grand Prix</div>
-    <div class="rm-notif-warning" id="rmNotifWarning">
-      ⚠️ Les notifications sont bloquées dans votre navigateur. Activez-les dans les paramètres du site pour recevoir des rappels.
-    </div>
-    <div id="rmExistingWrap" style="display:none">
-      <div style="font-size:.72rem;color:var(--muted);margin-bottom:.4rem;font-family:Geist,sans-serif">RAPPELS ACTIFS</div>
-      <div class="rm-set-reminders" id="rmExistingList"></div>
-    </div>
-    <div style="font-size:.72rem;color:var(--muted);margin-bottom:.6rem;font-family:Geist,sans-serif">AJOUTER UN RAPPEL</div>
-    <div class="rm-options" id="rmOptions">
-      <div class="rm-opt" data-minutes="60" onclick="rmSelectOption(this)">
-        1h avant
-        <div class="rm-opt-label">clôture des paris</div>
-      </div>
-      <div class="rm-opt" data-minutes="120" onclick="rmSelectOption(this)">
-        2h avant
-        <div class="rm-opt-label">clôture des paris</div>
-      </div>
-      <div class="rm-opt" data-minutes="360" onclick="rmSelectOption(this)">
-        6h avant
-        <div class="rm-opt-label">clôture des paris</div>
-      </div>
-      <div class="rm-opt" data-minutes="1440" onclick="rmSelectOption(this)">
-        24h avant
-        <div class="rm-opt-label">clôture des paris</div>
-      </div>
-    </div>
-    <div class="rm-actions">
-      <button class="rm-cancel" onclick="closeReminderModal()">Annuler</button>
-      <button class="rm-confirm" id="rmConfirmBtn" onclick="confirmReminder()" disabled>🔔 Activer</button>
-    </div>
+<!-- RAPPELS AUTOMATIQUES -->
+<div id="deadlineAlert" role="alert">
+  <div class="da-text">
+    <div class="da-title" id="daTitle"></div>
+    <div id="daBody"></div>
+    <div class="da-actions"><button class="da-btn" id="daGo">Parier</button></div>
   </div>
+  <button class="da-close" id="daClose" aria-label="Fermer">✕</button>
 </div>
 
 <script>
-// ===== REMINDER SYSTEM =====
-let rmCurrentRaceId = null;
-let rmSelectedMinutes = null;
-// Storage key: 'reminders' → { raceId: [{minutesBefore, timeoutId, scheduledAt}] }
-const RM_KEY = 'vp_reminders';
+// ===== RAPPELS AUTOMATIQUES =====
+// Pour chaque course ouverte (GP et Sprint), si l'utilisateur connecté n'a pas encore parié,
+// il est prévenu 24 h puis 1 h avant la clôture. Aucun réglage manuel.
+(function(){
+  const KEY = 'vp_notified';
+  const LEADS = [1440, 60];            // minutes avant clôture
+  const ICON = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🏁</text></svg>';
+  const st = () => window._moduleState || {};
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { return {}; } };
+  const write = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch(e) {} };
 
-function getReminderStore() {
-  try { return JSON.parse(localStorage.getItem(RM_KEY) || '{}'); } catch(e) { return {}; }
-}
-function setReminderStore(obj) {
-  localStorage.setItem(RM_KEY, JSON.stringify(obj));
-}
-
-function getReminderActive(raceId) {
-  const store = getReminderStore();
-  return !!(store[raceId] && store[raceId].length);
-}
-
-function updateReminderBtnState(raceId) {
-  const btn = document.getElementById('remBtn_' + raceId);
-  if(!btn) return;
-  if(getReminderActive(raceId)) {
-    btn.classList.add('active');
-    btn.innerHTML = '🔔 Rappel ✓';
-  } else {
-    btn.classList.remove('active');
-    btn.innerHTML = '🔔 Rappel';
+  function remaining(ms) {
+    const min = Math.max(1, Math.round(ms / 60000));
+    if (min < 60) return min + ' min';
+    const h = Math.round(min / 60);
+    return h < 24 ? h + ' h' : Math.round(h / 24) + ' j';
   }
-}
-
-window.openReminderModal = function(raceId) {
-  rmCurrentRaceId = raceId;
-  rmSelectedMinutes = null;
-
-  // Find the race
-  const race = (window.ALL_RACES || []).find(r => r.id === raceId);
-  const raceName = race ? 'Grand Prix de ' + race.name : 'Grand Prix';
-  document.getElementById('rmRaceName').textContent = raceName;
-
-  // Reset options
-  document.querySelectorAll('.rm-opt').forEach(o => o.classList.remove('selected'));
-  document.getElementById('rmConfirmBtn').disabled = true;
-
-  // Check notification permission
-  const warning = document.getElementById('rmNotifWarning');
-  if('Notification' in window && Notification.permission === 'denied') {
-    warning.style.display = 'block';
-  } else {
-    warning.style.display = 'none';
+  function needsBet(race, kind, uid) {
+    const b = ((st().bets || {})[uid] || {})[race.id];
+    return kind === 'sprint' ? !(b && b.sp1) : !(b && b.p1);
   }
 
-  // Show existing reminders
-  renderExistingReminders(raceId, race);
+  // --- Notification système (service worker si dispo, sinon API classique)
+  async function system(title, body, tag) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    try {
+      const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+      if (reg && reg.showNotification) { await reg.showNotification(title, { body, tag, icon: ICON }); return; }
+    } catch(e) {}
+    try {
+      const n = new Notification(title, { body, tag, icon: ICON });
+      n.onclick = () => { window.focus(); n.close(); };
+    } catch(e) {}
+  }
 
-  document.getElementById('reminderModal').classList.add('open');
-};
+  // --- Alerte dans l'app (reste affichée tant que le pari n'est pas fait)
+  const box = document.getElementById('deadlineAlert');
+  let shown = null;
+  function showAlert(race, kind, title, body, dl) {
+    if (shown && shown.dl <= dl) return;           // on garde l'échéance la plus proche
+    shown = { raceId: race.id, kind, dl };
+    document.getElementById('daTitle').textContent = title;
+    document.getElementById('daBody').textContent = body;
+    box.classList.add('show');
+  }
+  function hideAlert() { box.classList.remove('show'); shown = null; }
+  document.getElementById('daClose').onclick = hideAlert;
+  document.getElementById('daGo').onclick = () => {
+    const id = shown && shown.raceId; hideAlert();
+    if (id && window.openBetModal) window.openBetModal(id);
+  };
 
-window.closeReminderModal = function() {
-  document.getElementById('reminderModal').classList.remove('open');
-  rmCurrentRaceId = null;
-  rmSelectedMinutes = null;
-};
+  function check() {
+    const s = st(), uid = s.currentUser;
+    if (!uid || !window._betsLoaded || !window._resultsLoaded) return;
+    const now = Date.now(), done = read();
+    let dirty = false;
 
-function renderExistingReminders(raceId, race) {
-  const store = getReminderStore();
-  const reminders = store[raceId] || [];
-  const wrap = document.getElementById('rmExistingWrap');
-  const list = document.getElementById('rmExistingList');
-  if(!reminders.length) { wrap.style.display = 'none'; return; }
-  wrap.style.display = 'block';
-  list.innerHTML = reminders.map((r, i) => {
-    const deadlineMs = race ? new Date(race.quali).getTime() : 0;
-    const fireAt = deadlineMs - r.minutesBefore * 60000;
-    const label = r.minutesBefore >= 60 ? (r.minutesBefore/60)+'h' : r.minutesBefore+'min';
-    const timeStr = fireAt ? new Date(fireAt).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
-    return `<div class="rm-existing">
-      <span>🔔 ${label} avant clôture <span style="color:var(--muted);font-size:.7rem">(${timeStr})</span></span>
-      <button class="rm-del-btn" onclick="deleteReminder('${raceId}',${i})" title="Supprimer">✕</button>
-    </div>`;
-  }).join('');
-}
-
-window.rmSelectOption = function(el) {
-  document.querySelectorAll('.rm-opt').forEach(o => o.classList.remove('selected'));
-  el.classList.add('selected');
-  rmSelectedMinutes = parseInt(el.dataset.minutes);
-  document.getElementById('rmConfirmBtn').disabled = false;
-};
-
-window.confirmReminder = async function() {
-  if(!rmCurrentRaceId || !rmSelectedMinutes) return;
-
-  // Request notification permission if needed
-  if('Notification' in window && Notification.permission === 'default') {
-    const perm = await Notification.requestPermission();
-    if(perm === 'denied') {
-      document.getElementById('rmNotifWarning').style.display = 'block';
-      return;
+    // l'alerte affichée disparaît si le pari est fait ou la clôture passée
+    if (shown) {
+      const r = window.ALL_RACES.find(x => x.id === shown.raceId);
+      const dl = r && new Date(shown.kind === 'sprint' ? r.sprintQuali : r.quali).getTime();
+      if (!r || dl <= now || !needsBet(r, shown.kind, uid)) hideAlert();
     }
-  }
 
-  const race = (window.ALL_RACES || []).find(r => r.id === rmCurrentRaceId);
-  if(!race) { toast('❌ Course introuvable', false); return; }
+    window.ALL_RACES.forEach(race => {
+      if (s.results && s.results[race.id] && s.results[race.id].p1) return;
+      [['gp', race.quali], ['sprint', race.sprint ? race.sprintQuali : null]].forEach(([kind, iso]) => {
+        if (!iso) return;
+        const dl = new Date(iso).getTime();
+        if (isNaN(dl) || dl <= now) return;
+        const due = LEADS.filter(m => dl - m * 60000 <= now);
+        if (!due.length) return;
+        const keys = due.map(m => [uid, race.id, kind, m].join('|'));
+        const latestKey = keys[keys.length - 1];            // le plus proche de la clôture
+        if (done[latestKey]) return;
+        keys.forEach(k => { done[k] = now; }); dirty = true;
+        if (!needsBet(race, kind, uid)) return;
 
-  const deadlineMs = new Date(race.quali).getTime();
-  const fireAt = deadlineMs - rmSelectedMinutes * 60000;
-  const msUntilFire = fireAt - Date.now();
-
-  if(msUntilFire <= 0) {
-    toast('⚠️ Ce rappel est déjà passé', false);
-    return;
-  }
-
-  // Save to store
-  const store = getReminderStore();
-  if(!store[rmCurrentRaceId]) store[rmCurrentRaceId] = [];
-
-  // Check for duplicate
-  const alreadyExists = store[rmCurrentRaceId].some(r => r.minutesBefore === rmSelectedMinutes);
-  if(alreadyExists) { toast('⚠️ Rappel déjà configuré', false); return; }
-
-  store[rmCurrentRaceId].push({ minutesBefore: rmSelectedMinutes, scheduledAt: Date.now() });
-  setReminderStore(store);
-
-  // Schedule the notification
-  scheduleReminderNotification(race, rmSelectedMinutes, msUntilFire);
-
-  updateReminderBtnState(rmCurrentRaceId);
-  const label = rmSelectedMinutes >= 60 ? (rmSelectedMinutes/60)+'h' : rmSelectedMinutes+'min';
-  toast('🔔 Rappel activé — ' + label + ' avant clôture !', true);
-  closeReminderModal();
-};
-
-function scheduleReminderNotification(race, minutesBefore, msUntilFire) {
-  setTimeout(() => {
-    const sport = race.sport === 'f1' ? '🏎️ F1' : '🏍️ MotoGP';
-    const label = minutesBefore >= 60 ? (minutesBefore/60)+'h' : minutesBefore+'min';
-    if('Notification' in window && Notification.permission === 'granted') {
-      new Notification('🔔 VP Prono — ' + sport, {
-        body: 'Grand Prix de ' + race.name + ' : clôture des paris dans ' + label + ' !',
-        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🏁</text></svg>',
-        tag: 'vp-reminder-' + race.id + '-' + minutesBefore
+        const sport = race.sport === 'f1' ? 'F1' : 'MotoGP';
+        const what = kind === 'sprint' ? 'Sprint du GP de ' : 'GP de ';
+        const title = 'VP Prono — ' + sport;
+        const body = what + race.name + ' : les paris ferment dans ' + remaining(dl - now) + ', tu n\'as pas encore parié.';
+        showAlert(race, kind, title, body, dl);
+        system(title, body, 'vp-' + race.id + '-' + kind);
       });
-    }
-    // Also show an in-app toast
-    toast('🔔 Rappel : Paris pour le GP de ' + race.name + ' ferment dans ' + label + ' !', true);
-
-    // Remove from store after firing
-    const store = getReminderStore();
-    if(store[race.id]) {
-      store[race.id] = store[race.id].filter(r => r.minutesBefore !== minutesBefore);
-      if(!store[race.id].length) delete store[race.id];
-      setReminderStore(store);
-    }
-    updateReminderBtnState(race.id);
-  }, msUntilFire);
-}
-
-window.deleteReminder = function(raceId, index) {
-  const store = getReminderStore();
-  if(!store[raceId]) return;
-  store[raceId].splice(index, 1);
-  if(!store[raceId].length) delete store[raceId];
-  setReminderStore(store);
-  const race = (window.ALL_RACES || []).find(r => r.id === raceId);
-  renderExistingReminders(raceId, race);
-  updateReminderBtnState(raceId);
-  if(!getReminderActive(raceId)) {
-    const wrap = document.getElementById('rmExistingWrap');
-    if(wrap) wrap.style.display = 'none';
-  }
-};
-
-// Re-schedule reminders from localStorage on page load
-function restoreReminders() {
-  const store = getReminderStore();
-  Object.entries(store).forEach(([raceId, reminders]) => {
-    const race = (window.ALL_RACES || []).find(r => r.id === raceId);
-    if(!race) return;
-    reminders.forEach(rem => {
-      const deadlineMs = new Date(race.quali).getTime();
-      const fireAt = deadlineMs - rem.minutesBefore * 60000;
-      const msUntilFire = fireAt - Date.now();
-      if(msUntilFire > 0) {
-        scheduleReminderNotification(race, rem.minutesBefore, msUntilFire);
-      } else {
-        // Already past — clean up
-        deleteReminder(raceId, 0);
-      }
     });
-    updateReminderBtnState(raceId);
-  });
-}
+    if (dirty) {
+      Object.keys(done).forEach(k => { if (now - done[k] > 60 * 864e5) delete done[k]; });
+      write(done);
+    }
+  }
+  window.vpCheckDeadlines = check;
 
-// Run restore after state is loaded
-const _origOnStateLoaded = window.onStateLoaded;
-document.addEventListener('DOMContentLoaded', () => {
-  setTimeout(restoreReminders, 1500);
-});
+  // --- Autorisation des notifications : demandée une fois, au premier geste après connexion
+  function askPermission() {
+    if (!('Notification' in window) || Notification.permission !== 'default' || !st().currentUser) return;
+    document.removeEventListener('pointerdown', askPermission, true);
+    try { const r = Notification.requestPermission(); if (r && r.catch) r.catch(() => {}); } catch(e) {}
+  }
+  document.addEventListener('pointerdown', askPermission, true);
 
-// Close reminder modal on backdrop click
-document.getElementById('reminderModal').addEventListener('click', function(e) {
-  if(e.target === this) closeReminderModal();
-});
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  setInterval(check, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  window.addEventListener('focus', check);
+  window.addEventListener('pageshow', check);
+  setTimeout(check, 3000);
+})();
 </script>
 
 <!-- BADGE UNLOCK POPUP -->
