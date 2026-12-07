@@ -1338,11 +1338,81 @@ html[data-enter] .evo-line{animation:draw 1.3s cubic-bezier(.22,1,.36,1) backwar
   .da-text { flex: 1; font-size: .9rem; line-height: 1.4; }
   .da-title { font-weight: 650; margin-bottom: .15rem; }
   .da-actions { margin-top: .65rem; }
-  .da-btn { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: .45rem 1rem; font-size: .85rem; font-weight: 600; cursor: pointer; }
+  .da-btn { background: var(--accent, var(--red)); color: var(--on, #fff); border: none; border-radius: 10px; padding: .45rem 1rem; font-size: .85rem; font-weight: 600; cursor: pointer; }
   .da-btn:hover { filter: brightness(1.12); }
   .da-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: .1rem .25rem; }
   .da-close:hover { color: var(--text); }
   @media (max-width: 700px) { #deadlineAlert { top: 64px; right: 1rem; left: 1rem; width: auto; } }
+
+  /* ===== Fin de saison ===== */
+  #recapOverlay { position: fixed; inset: 0; z-index: 9600; display: none; overflow-y: auto; background: color-mix(in srgb, var(--carbon) 97%, transparent); color: var(--text); backdrop-filter: blur(10px); }
+  #recapOverlay.open { display: block; }
+  #sfConfetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+  .sf-wrap { position: relative; z-index: 2; max-width: 560px; margin: 0 auto; padding: 1.25rem 1.1rem 3rem; }
+  .sf-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .sf-title { font-size: 1.3rem; font-weight: 700; letter-spacing: -.02em; }
+  .sf-x { width: 36px; height: 36px; border-radius: 999px; border: none; background: var(--surface3); color: var(--muted); cursor: pointer; font-size: .95rem; }
+  .sf-x:hover { color: var(--text); }
+  .sf-tabs { display: flex; gap: .35rem; overflow-x: auto; margin-bottom: 1.25rem; padding-bottom: .15rem; scrollbar-width: none; }
+  .sf-tabs::-webkit-scrollbar { display: none; }
+  .sf-tab, .sf-chip { flex: none; border: 1px solid var(--border); background: transparent; color: var(--muted); border-radius: 999px; cursor: pointer; font-family: inherit; font-weight: 500; }
+  .sf-tab { padding: .5rem 1.05rem; font-size: .9rem; }
+  .sf-chip { padding: .35rem .85rem; font-size: .82rem; }
+  .sf-tab:hover, .sf-chip:hover { color: var(--text); background: var(--surface2); }
+  .sf-tab.on, .sf-chip.on { background: var(--text); border-color: var(--text); color: var(--carbon); }
+  .sf-chips { display: flex; gap: .4rem; margin-bottom: 1rem; }
+  .sf-podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: .6rem; align-items: end; margin: 1.25rem 0 1.5rem; }
+  .sf-col { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .3rem; min-width: 0; }
+  .sf-crown { font-size: 1.6rem; line-height: 1.6rem; height: 1.6rem; }
+  .sf-pname { font-weight: 650; font-size: .95rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sf-ppts { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: .2rem; }
+  .sf-bar { width: 100%; border-radius: 12px 12px 0 0; display: flex; justify-content: center; padding-top: .5rem; font-weight: 700; font-size: 1.3rem; color: rgba(0,0,0,.6); }
+  .sf-col.g1 .sf-bar { height: 130px; background: var(--gold); }
+  .sf-col.g2 .sf-bar { height: 96px; background: #c9cdd6; }
+  .sf-col.g3 .sf-bar { height: 72px; background: #d38b55; }
+  .sf-block { background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.1rem; margin-bottom: 1rem; }
+  .sf-h { font-size: .85rem; font-weight: 600; color: var(--muted); margin-bottom: .6rem; }
+  .sf-champ, .sf-rest, .sf-sb { display: flex; align-items: center; gap: .6rem; padding: .45rem 0; border-top: 1px solid var(--border); font-size: .92rem; }
+  .sf-champ:first-of-type, .sf-rest:first-of-type { border-top: none; }
+  .sf-champ em, .sf-rest em { color: var(--muted); font-style: normal; font-size: .85rem; }
+  .sf-champ b { margin-left: auto; text-align: right; }
+  .sf-rest span { width: 1.6rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .sf-rest em { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .sf-tag { font-size: .72rem; font-weight: 700; padding: .15rem .5rem; border-radius: 999px; color: var(--on, #fff); }
+  .sf-tag.f1 { background: var(--red); } .sf-tag.mgp { background: var(--orange); }
+  .sf-btn { background: var(--accent, var(--red)); color: var(--on, #fff); border: none; border-radius: 10px; padding: .6rem 1.1rem; font-family: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+  .sf-btn:hover { filter: brightness(1.12); }
+  .sf-btn.wide { width: 100%; padding: .8rem 1rem; font-size: .95rem; margin-top: .5rem; }
+  .sf-empty { padding: 2rem 1rem; text-align: center; color: var(--muted); }
+  .sf-hero { display: flex; align-items: center; gap: .9rem; margin-bottom: .75rem; }
+  .sf-name { font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em; }
+  .sf-big { display: flex; align-items: baseline; gap: .75rem; margin: .5rem 0 1.25rem; }
+  .sf-big span { font-size: 4rem; font-weight: 700; letter-spacing: -.04em; color: var(--gold); line-height: 1; }
+  .sf-big em { color: var(--muted); font-style: normal; }
+  .sf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-bottom: 1rem; }
+  .sf-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: .9rem 1rem; min-width: 0; }
+  .sf-k { font-size: .8rem; color: var(--muted); }
+  .sf-v { font-size: 1.3rem; font-weight: 650; letter-spacing: -.01em; margin: .15rem 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sf-s { font-size: .8rem; color: var(--muted); }
+  .sf-sb { justify-content: space-between; }
+  .sf-sb:first-of-type { border-top: none; }
+  .sf-sb .win { color: var(--gold); font-weight: 650; font-size: .85rem; }
+  .sf-sb .lose { color: var(--muted); }
+  .sf-tro { display: flex; gap: .9rem; align-items: flex-start; background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.1rem; margin-bottom: .6rem; }
+  .sf-tro.me { border-color: rgba(242,178,76,.55); }
+  .sf-tro.off { opacity: .55; }
+  .sf-ico { font-size: 1.8rem; line-height: 1; }
+  .sf-tt { font-weight: 650; }
+  .sf-win { margin-top: .4rem; font-weight: 600; }
+  .sf-win em { color: var(--gold); font-style: normal; font-weight: 500; font-size: .85rem; margin-left: .3rem; }
+  .sf-pal { display: grid; grid-template-columns: 5.5rem 1fr; gap: .5rem; padding: .5rem 0; border-top: 1px solid var(--border); font-size: .9rem; }
+  .sf-pal:first-of-type { border-top: none; }
+  .sf-pal em { color: var(--muted); font-style: normal; font-size: .82rem; }
+  .sf-banner { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; margin: 0 0 1.5rem; background: var(--surface2); border: 1px solid rgba(242,178,76,.4); border-radius: 14px; }
+  .sf-bn-ico { font-size: 1.8rem; }
+  .sf-bn-txt { flex: 1; display: flex; flex-direction: column; gap: .1rem; min-width: 0; font-size: .95rem; }
+  .sf-bn-txt span { color: var(--muted); font-size: .85rem; }
+  @media (max-width: 520px) { .sf-banner { flex-wrap: wrap; } .sf-banner .sf-btn { width: 100%; } .sf-big span { font-size: 3.2rem; } }
 </style>
 </head>
 <body>
@@ -2956,6 +3026,7 @@ function showAdminBar(){
     bar.innerHTML = '<span>⚙️ MODE ADMINISTRATEUR — Cliquez sur une course pour saisir les résultats</span>'
       + '<div style="display:flex;gap:.5rem">'
       + '<button onclick="openSeasonResultsModal()" style="background:rgba(245,166,35,.2);border:1px solid var(--gold);color:var(--gold);border-radius:6px;padding:.3rem .8rem;cursor:pointer;font-family:inherit;font-size:.7rem;letter-spacing:.1em">🏆 Résultats Saison</button>'
+      + '<button onclick="archiveSeason()" style="background:rgba(245,166,35,.2);border:1px solid var(--gold);color:var(--gold);border-radius:6px;padding:.3rem .8rem;cursor:pointer;font-family:inherit;font-size:.7rem;letter-spacing:.1em">📚 Archiver</button>'
       + '<button onclick="logoutAdmin()" style="background:rgba(245,166,35,.2);border:1px solid var(--gold);color:var(--gold);border-radius:6px;padding:.3rem .8rem;cursor:pointer;font-family:inherit;font-size:.7rem;letter-spacing:.1em">QUITTER</button>'
       + '</div>';
     document.body.appendChild(bar);
@@ -4399,6 +4470,292 @@ window._badgeCheck = window._badgeCheck || null;
   const _rh=renderHome,_rl=renderLeaderboard;
   renderHome=function(){_rh.apply(this,arguments);try{homeExtra()}catch(e){console.warn('homeExtra',e)}};
   renderLeaderboard=function(){_rl.apply(this,arguments);try{lbExtra()}catch(e){console.warn('lbExtra',e)}};
+})();
+
+/* ===== FIN DE SAISON : podium, bilan, trophées, palmarès, partage ===== */
+(function(){
+  const SEASON='2026';
+  const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const nm=u=>u.name||u.id;
+  const dn=(id,sp)=>{const d=(sp==='f1'?F1_DRIVERS:MOTOGP_RIDERS).find(x=>x.id===id);return d?d.name.replace(/\s*#\d+\s*$/,''):(id||'—')};
+  const teamName=(id,sp)=>{const t=(sp==='f1'?F1_TEAMS:MOTOGP_TEAMS).find(x=>x.id===id);return t?t.name:(id||'—')};
+  const finished=()=>{const sr=state.seasonResults;return !!(sr&&sr.f1Champ&&sr.mgpChamp)};
+  const doneRaces=()=>ALL_RACES.filter(r=>state.results[r.id]?.p1).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const rp=(uid,r)=>calcPts((state.bets[uid]||{})[r.id],state.results[r.id]);
+  const ptsOf=(uid,sel)=>sel==='all'?totalPts(uid):totalPtsBySport(uid,sel);
+  const standings=sel=>state.users.map(u=>({u,p:ptsOf(u.id,sel)})).sort((a,b)=>b.p-a.p||nm(a.u).localeCompare(nm(b.u)));
+  const rankOf=(uid,sel)=>{const s=standings(sel),me=s.find(x=>x.u.id===uid);return me?1+s.filter(x=>x.p>me.p).length:0};
+  const LABEL={all:'Classement général',f1:'Classement F1',motogp:'Classement MotoGP'};
+  let tab='podium',sel='all',palmares={},lastFocus=null;
+
+  function champions(){
+    const none={all:[],f1:[],motogp:[]};
+    if(!finished()||!state.users.length) return none;
+    const f=s=>{const st=standings(s),m=st[0]?st[0].p:0;return m>0?st.filter(x=>x.p===m).map(x=>x.u.id):[]};
+    return {all:f('all'),f1:f('f1'),motogp:f('motogp')};
+  }
+  function champLines(s){
+    const sr=state.seasonResults||{},L=[];
+    if(s!=='motogp'){L.push(['F1','Champion',dn(sr.f1Champ,'f1')],['F1','Écurie',teamName(sr.f1Team,'f1')])}
+    if(s!=='f1'){L.push(['MotoGP','Champion',dn(sr.mgpChamp,'motogp')],['MotoGP','Équipe',teamName(sr.mgpTeam,'motogp')])}
+    return L.filter(l=>l[2]&&l[2]!=='—');
+  }
+
+  /* ---------- statistiques ---------- */
+  function stats(uid){
+    const rs=doneRaces();let exact=0,perfect=0,partial=0,scored=0,bets=0,best=null;const pc={};
+    rs.forEach(r=>{
+      const b=(state.bets[uid]||{})[r.id],res=state.results[r.id];if(!b)return;bets++;
+      const p=calcPts(b,res);if(p>0)scored++;
+      let e=0;['p1','p2','p3'].forEach(k=>{if(b[k]&&b[k]===res[k])e++;else if(b[k]&&[res.p1,res.p2,res.p3].includes(b[k]))partial++});
+      exact+=e;if(e===3)perfect++;
+      if(!best||p>best.p)best={r,p};
+      if(b.p1){const k=r.sport+'|'+b.p1;pc[k]=(pc[k]||0)+1}
+    });
+    let fav=null;Object.entries(pc).forEach(([k,n])=>{if(!fav||n>fav.n){const [sp,id]=k.split('|');fav={name:dn(id,sp),n}}});
+    return {bets,total:rs.length,exact,perfect,partial,scored,best,fav};
+  }
+  function remontada(){
+    const rs=doneRaces();if(rs.length<4||state.users.length<3)return null;
+    const mid=Math.floor(rs.length/2),cum=(uid,k)=>rs.slice(0,k).reduce((a,r)=>a+rp(uid,r),0);
+    const A=state.users.map(u=>({u,m:cum(u.id,mid),f:cum(u.id,rs.length)}));
+    const rk=(key,a)=>1+A.filter(v=>v[key]>a[key]).length;
+    const G=A.map(a=>({u:a.u,g:rk('m',a)-rk('f',a)})),m=Math.max(...G.map(x=>x.g));
+    return m>0?{v:m,w:G.filter(x=>x.g===m).map(x=>x.u)}:null;
+  }
+  function trophies(){
+    const S=state.users.map(u=>({u,...stats(u.id)}));
+    const pick=val=>{const m=Math.max(0,...S.map(val)),w=S.filter(x=>val(x)===m).map(x=>x.u);return m>0&&!(S.length>1&&w.length===S.length)?{v:m,w}:null};
+    return [
+      {ico:'🎯',t:'Sniper',d:'Le plus de places de podium trouvées pile',r:pick(x=>x.exact),unit:'pronos exacts'},
+      {ico:'💥',t:'Coup d\'éclat',d:'Le meilleur score sur un seul Grand Prix',r:pick(x=>x.best?x.best.p:0),unit:'pts en un GP'},
+      {ico:'📅',t:'Assidu',d:'Le plus de Grands Prix pronostiqués',r:pick(x=>x.bets),unit:'GP'},
+      {ico:'🚀',t:'Remontada',d:'La plus belle remontée entre mi-saison et la fin',r:remontada(),unit:'place(s) gagnée(s)'},
+      {ico:'😅',t:'Poisse',d:'Le plus de pilotes sur le podium, mais à la mauvaise place',r:pick(x=>x.partial),unit:'pilotes'},
+      {ico:'🔮',t:'Prophète',d:'Le plus de points sur les paris de saison',r:pick(x=>calcSeasonPts(x.u.id)),unit:'pts'}
+    ];
+  }
+
+  /* ---------- confettis ---------- */
+  function confetti(){
+    if(REDUCE)return;const c=document.getElementById('sfConfetti');if(!c)return;
+    const x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+    const cols=['#F2B24C','#E8002D','#FF6B00','#ffffff','#5b8cff'];
+    const P=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,vx:(Math.random()-.5)*2.2,vy:2+Math.random()*3.5,s:5+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.3,col:cols[Math.random()*cols.length|0]}));
+    const t0=performance.now();
+    (function f(t){
+      const el=t-t0;x.clearRect(0,0,c.width,c.height);let alive=false;
+      P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;if(p.y<c.height+20)alive=true;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.col;x.globalAlpha=Math.max(0,1-el/4500);x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore()});
+      if(alive&&el<4500)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height);
+    })(t0);
+  }
+
+  /* ---------- onglets ---------- */
+  function podiumHtml(){
+    const st=standings(sel),top=st.slice(0,3),sport=sel==='motogp'?'motogp':'f1';
+    const rk=st.map(x=>1+st.filter(y=>y.p>x.p).length);
+    const chips=[['all','Général'],['f1','F1'],['motogp','MotoGP']].map(c=>'<button type="button" class="sf-chip'+(sel===c[0]?' on':'')+'" data-sel="'+c[0]+'">'+c[1]+'</button>').join('');
+    if(!st.length)return '<div class="sf-chips">'+chips+'</div><div class="sf-empty">Aucun joueur.</div>';
+    const cols=[1,0,2].map(i=>{
+      const e=top[i];if(!e)return '<div class="sf-col"></div>';
+      return '<div class="sf-col g'+(i+1)+'">'+(i===0&&e.p>0?'<div class="sf-crown">👑</div>':'<div class="sf-crown"></div>')
+        +userAvatarHtml(e.u,i===0?72:56,sport)+'<div class="sf-pname">'+esc(nm(e.u))+'</div><div class="sf-ppts">'+e.p+' pts</div>'
+        +'<div class="sf-bar"><span>'+rk[i]+'</span></div></div>';
+    }).join('');
+    const ch=champLines(sel).map(l=>'<div class="sf-champ"><span class="sf-tag '+(l[0]==='F1'?'f1':'mgp')+'">'+l[0]+'</span><em>'+l[1]+'</em><b>'+esc(l[2])+'</b></div>').join('');
+    const rest=st.slice(3).map((e,i)=>'<div class="sf-rest"><span>'+rk[i+3]+'</span><b>'+esc(nm(e.u))+'</b><em>'+e.p+' pts</em></div>').join('');
+    return '<div class="sf-chips">'+chips+'</div><div class="sf-podium">'+cols+'</div>'
+      +(ch?'<div class="sf-block"><div class="sf-h">Champions '+SEASON+'</div>'+ch+'</div>':'')
+      +(rest?'<div class="sf-block"><div class="sf-h">Suite du classement</div>'+rest+'</div>':'')
+      +'<button type="button" class="sf-btn wide" data-act="share-podium">📸 Partager le podium</button>';
+  }
+  function bilanHtml(){
+    const uid=state.currentUser,u=uid&&state.users.find(x=>x.id===uid);
+    if(!u)return '<div class="sf-empty">Connecte-toi pour voir ton bilan de saison.</div>';
+    const s=stats(uid),n=state.users.length,sb=u.seasonBets,sr=state.seasonResults||{};
+    const pf=totalPtsBySport(uid,'f1'),pm=totalPtsBySport(uid,'motogp');
+    const card=(k,v,sub)=>'<div class="sf-card"><div class="sf-k">'+k+'</div><div class="sf-v">'+v+'</div><div class="sf-s">'+sub+'</div></div>';
+    const pct=s.total?Math.round(s.bets/s.total*100):0;
+    const row=(lab,sp,mine,res,val)=>{
+      const nameOf=sp==='f1'?(lab.includes('Écurie')?teamName(mine,'f1'):dn(mine,'f1')):(lab.includes('Équipe')?teamName(mine,'motogp'):dn(mine,'motogp'));
+      const ok=mine&&res&&mine===res;
+      return '<div class="sf-sb"><div><div class="sf-k">'+lab+'</div><b>'+esc(mine?nameOf:'—')+'</b></div><span class="'+(ok?'win':'lose')+'">'+(ok?'+'+val+' pts ✓':'✗')+'</span></div>';
+    };
+    return '<div class="sf-hero">'+userAvatarHtml(u,64,'f1')+'<div><div class="sf-k">Ton bilan</div><div class="sf-name">'+esc(nm(u))+'</div></div></div>'
+      +'<div class="sf-big"><span>#'+rankOf(uid,'all')+'</span><em>sur '+n+' · '+totalPts(uid)+' pts</em></div>'
+      +'<div class="sf-grid">'
+      +card('Rang F1','#'+rankOf(uid,'f1'),pf+' pts')
+      +card('Rang MotoGP','#'+rankOf(uid,'motogp'),pm+' pts')
+      +card('Meilleur GP',s.best?esc(s.best.r.name):'—',s.best?s.best.p+' pts':'')
+      +card('Pronos exacts',s.exact,s.perfect+' podium'+(s.perfect>1?'s':'')+' parfait'+(s.perfect>1?'s':''))
+      +card('Participation',s.bets+'/'+s.total,pct+' % des GP')
+      +card('Vainqueur favori',s.fav?esc(s.fav.name):'—',s.fav?s.fav.n+' fois pronostiqué':'')
+      +'</div>'
+      +(sb?'<div class="sf-block"><div class="sf-h">Paris de saison</div>'
+        +row('Champion F1','f1',sb.f1Champ,sr.f1Champ,SEASON_BET_PTS.champ)+row('Écurie F1','f1',sb.f1Team,sr.f1Team,SEASON_BET_PTS.team)
+        +row('Champion MotoGP','motogp',sb.mgpChamp,sr.mgpChamp,SEASON_BET_PTS.champ)+row('Équipe MotoGP','motogp',sb.mgpTeam,sr.mgpTeam,SEASON_BET_PTS.team)+'</div>':'')
+      +'<button type="button" class="sf-btn wide" data-act="share-bilan">📸 Partager mon bilan</button>';
+  }
+  function trophiesHtml(){
+    const me=state.currentUser;
+    return trophies().map(t=>{
+      if(!t.r)return '<div class="sf-tro off"><div class="sf-ico">'+t.ico+'</div><div><div class="sf-tt">'+t.t+'</div><div class="sf-s">'+t.d+'</div><div class="sf-s">Non attribué</div></div></div>';
+      const mine=t.r.w.some(u=>u.id===me);
+      return '<div class="sf-tro'+(mine?' me':'')+'"><div class="sf-ico">'+t.ico+'</div><div><div class="sf-tt">'+t.t+(mine?' · c\'est toi !':'')+'</div><div class="sf-s">'+t.d+'</div>'
+        +'<div class="sf-win">'+t.r.w.map(u=>esc(nm(u))).join(', ')+' <em>'+t.r.v+' '+t.unit+'</em></div></div></div>';
+    }).join('');
+  }
+  function palmaresHtml(){
+    const ys=Object.keys(palmares).sort().reverse();
+    const medal=['🥇','🥈','🥉'];
+    const card=(y,d,live)=>'<div class="sf-block"><div class="sf-h">Saison '+y+(live?' · non archivée':'')+'</div>'
+      +[['Général',d.general],['F1',d.f1],['MotoGP',d.motogp]].map(g=>'<div class="sf-pal"><span class="sf-k">'+g[0]+'</span><div>'+(g[1]||[]).map((e,i)=>'<div>'+medal[i]+' '+esc(e.name)+' <em>'+e.pts+' pts</em></div>').join('')+'</div></div>').join('')
+      +(d.champions?'<div class="sf-pal"><span class="sf-k">Titres</span><div><div>F1 : '+esc(d.champions.f1)+' · '+esc(d.champions.f1Team)+'</div><div>MotoGP : '+esc(d.champions.motogp)+' · '+esc(d.champions.motogpTeam)+'</div></div></div>':'')+'</div>';
+    let h=ys.map(y=>card(y,palmares[y],false)).join('');
+    if(finished()&&!palmares[SEASON])h=card(SEASON,snapshot(),true)+h;
+    if(!h)h='<div class="sf-empty">Le palmarès est vide.</div>';
+    if(isAdminSession&&finished()&&!palmares[SEASON])h+='<button type="button" class="sf-btn wide" data-act="archive">📚 Archiver la saison '+SEASON+'</button>';
+    return h;
+  }
+  function snapshot(){
+    const top=s=>standings(s).slice(0,3).map(x=>({id:x.u.id,name:nm(x.u),pts:x.p})),sr=state.seasonResults||{};
+    return {date:new Date().toISOString(),general:top('all'),f1:top('f1'),motogp:top('motogp'),
+      champions:{f1:dn(sr.f1Champ,'f1'),f1Team:teamName(sr.f1Team,'f1'),motogp:dn(sr.mgpChamp,'motogp'),motogpTeam:teamName(sr.mgpTeam,'motogp')}};
+  }
+  window.archiveSeason=async()=>{
+    if(!isAdminSession){toast('🔒 Admin uniquement',false);return}
+    if(!finished()){toast('Saisis d\'abord les champions (Résultats Saison)',false);return}
+    if(!confirm('Archiver la saison '+SEASON+' au palmarès ?'))return;
+    try{setSyncing();await setDoc(doc(db,'meta','palmares'),{seasons:{[SEASON]:snapshot()}},{merge:true});toast('📚 Saison archivée au palmarès',true)}
+    catch(e){toast('❌ Erreur d\'archivage',false);setSyncError()}
+  };
+  onSnapshot(doc(db,'meta','palmares'),snap=>{palmares=snap.exists()?(snap.data().seasons||{}):{};const o=document.getElementById('recapOverlay');if(o&&o.classList.contains('open')&&tab==='palmares')render()},()=>{});
+
+  /* ---------- partage (image) ---------- */
+  function shareCanvas(c,name){
+    c.toBlob(async b=>{
+      if(!b)return;const f=new File([b],name,{type:'image/png'});
+      try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'VP Prono'});return}}catch(e){if(e.name==='AbortError')return}
+      const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      try{toast('Image enregistrée 📸',true)}catch(e){}
+    });
+  }
+  const fit=(x,t,w)=>{if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
+  async function canvasBase(sub){
+    try{await document.fonts.load('700 40px Geist')}catch(e){}
+    const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),F='Geist, system-ui, sans-serif';
+    const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#14161b');g.addColorStop(1,'#0a0b0e');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+    x.fillStyle='#fff';x.font='700 64px '+F;x.fillText('VP Prono',70,120);
+    x.fillStyle='rgba(255,255,255,.65)';x.font='500 34px '+F;x.fillText(sub,70,175);
+    return {c,x,F};
+  }
+  async function sharePodium(){
+    const {c,x,F}=await canvasBase('Saison '+SEASON+' · '+LABEL[sel]);
+    const top=standings(sel).slice(0,3),base=920;
+    [{i:1,cx:270,h:250,col:'#c9cdd6'},{i:0,cx:540,h:350,col:'#F2B24C'},{i:2,cx:810,h:190,col:'#d38b55'}].forEach(k=>{
+      const e=top[k.i];if(!e)return;x.textAlign='center';
+      x.fillStyle=k.col;x.beginPath();x.roundRect(k.cx-120,base-k.h,240,k.h,[22,22,0,0]);x.fill();
+      x.fillStyle='rgba(0,0,0,.6)';x.font='700 90px '+F;x.fillText(String(k.i+1),k.cx,base-k.h+112);
+      const cy=base-k.h-86;x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.arc(k.cx,cy,64,0,7);x.fill();
+      x.fillStyle='#fff';x.font='700 56px '+F;x.fillText((nm(e.u)[0]||'?').toUpperCase(),k.cx,cy+20);
+      if(k.i===0){x.font='56px '+F;x.fillText('👑',k.cx,cy-80)}
+      x.fillStyle='#fff';x.font='650 34px '+F;x.fillText(fit(x,nm(e.u),250),k.cx,base+58);
+      x.fillStyle='rgba(255,255,255,.65)';x.font='500 30px '+F;x.fillText(e.p+' pts',k.cx,base+102);
+    });
+    x.textAlign='left';let y=1120;
+    champLines(sel).forEach(l=>{x.fillStyle='rgba(255,255,255,.55)';x.font='500 30px '+F;x.fillText(l[0]+' · '+l[1],70,y);x.fillStyle='#fff';x.font='650 32px '+F;x.textAlign='right';x.fillText(fit(x,l[2],520),1010,y);x.textAlign='left';y+=48});
+    shareCanvas(c,'podium-vp-prono.png');
+  }
+  async function shareBilan(){
+    const uid=state.currentUser,u=state.users.find(v=>v.id===uid);if(!u)return;
+    const s=stats(uid),{c,x,F}=await canvasBase('Mon bilan de la saison '+SEASON);
+    x.fillStyle='#fff';x.font='700 70px '+F;x.fillText(fit(x,nm(u),940),70,330);
+    x.fillStyle='#F2B24C';x.font='700 190px '+F;x.fillText('#'+rankOf(uid,'all'),70,540);
+    x.fillStyle='rgba(255,255,255,.7)';x.font='500 40px '+F;x.fillText('sur '+state.users.length+' joueurs · '+totalPts(uid)+' pts',70,610);
+    const L=[['Rang F1','#'+rankOf(uid,'f1')+' · '+totalPtsBySport(uid,'f1')+' pts'],['Rang MotoGP','#'+rankOf(uid,'motogp')+' · '+totalPtsBySport(uid,'motogp')+' pts'],
+      ['Meilleur GP',s.best?s.best.r.name+' · '+s.best.p+' pts':'—'],['Pronos exacts',s.exact+' · '+s.perfect+' podium(s) parfait(s)'],
+      ['Participation',s.bets+'/'+s.total+' GP'],['Vainqueur favori',s.fav?s.fav.name+' ×'+s.fav.n:'—']];
+    L.forEach((l,i)=>{const y=720+i*92;x.fillStyle='rgba(255,255,255,.07)';x.beginPath();x.roundRect(60,y-52,960,78,20);x.fill();
+      x.fillStyle='rgba(255,255,255,.6)';x.font='500 30px '+F;x.textAlign='left';x.fillText(l[0],90,y);
+      x.fillStyle='#fff';x.font='650 32px '+F;x.textAlign='right';x.fillText(fit(x,l[1],560),990,y)});
+    x.textAlign='left';shareCanvas(c,'bilan-vp-prono.png');
+  }
+
+  /* ---------- overlay ---------- */
+  function ensureOverlay(){
+    let o=document.getElementById('recapOverlay');if(o)return o;
+    o=document.createElement('div');o.id='recapOverlay';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Bilan de saison');
+    o.innerHTML='<canvas id="sfConfetti" aria-hidden="true"></canvas><div class="sf-wrap"><div class="sf-top"><div class="sf-title">Saison '+SEASON+'</div><button type="button" class="sf-x" id="sfClose" aria-label="Fermer">✕</button></div><div class="sf-tabs" id="sfTabs"></div><div id="sfBody"></div></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',e=>{
+      const t=e.target.closest('[data-tab],[data-sel],[data-act]'),cl=e.target.closest('#sfClose');
+      if(cl||e.target===o){close();return}
+      if(!t)return;
+      if(t.dataset.tab){tab=t.dataset.tab;render();if(tab==='podium')confetti()}
+      else if(t.dataset.sel){sel=t.dataset.sel;render()}
+      else if(t.dataset.act==='share-podium')sharePodium();
+      else if(t.dataset.act==='share-bilan')shareBilan();
+      else if(t.dataset.act==='archive')window.archiveSeason();
+    });
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&o.classList.contains('open'))close()});
+    return o;
+  }
+  function render(){
+    ensureOverlay();
+    document.getElementById('sfTabs').innerHTML=[['podium','Podium'],['bilan','Mon bilan'],['trophees','Trophées'],['palmares','Palmarès']]
+      .map(t=>'<button type="button" class="sf-tab'+(tab===t[0]?' on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>').join('');
+    document.getElementById('sfBody').innerHTML=tab==='podium'?podiumHtml():tab==='bilan'?bilanHtml():tab==='trophees'?trophiesHtml():palmaresHtml();
+  }
+  function open(t){
+    tab=t||'podium';const o=ensureOverlay();lastFocus=document.activeElement;
+    o.classList.add('open');document.body.style.overflow='hidden';o.scrollTop=0;render();
+    if(tab==='podium')confetti();
+    const b=document.getElementById('sfClose');if(b)b.focus();
+  }
+  function close(){
+    const o=document.getElementById('recapOverlay');if(o)o.classList.remove('open');
+    document.body.style.overflow='';if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}
+  }
+  window.openSeasonRecap=open;
+
+  /* ---------- accueil : bannière + ouverture automatique (une seule fois par joueur) ---------- */
+  function banner(){
+    let el=document.getElementById('seasonBanner');
+    if(!finished()){if(el)el.remove();return}
+    if(!el){
+      el=document.createElement('div');el.id='seasonBanner';el.className='sf-banner';
+      const h=document.querySelector('#page-home .hero'),sr=document.getElementById('statsRow');
+      if(h)h.insertAdjacentElement('afterend',el);else if(sr)sr.insertAdjacentElement('beforebegin',el);else return;
+    }
+    const names=champions().all.map(id=>nm(state.users.find(u=>u.id===id))).join(' & ');
+    el.innerHTML='<div class="sf-bn-ico">🏆</div><div class="sf-bn-txt"><b>La saison '+SEASON+' est terminée</b><span>'+(names?'Champion : '+esc(names)+' · ':'')+'Podium, bilan et trophées</span></div><button type="button" class="sf-btn">Voir le bilan</button>';
+    el.querySelector('button').onclick=()=>open('podium');
+  }
+  function maybeAuto(){
+    const uid=state.currentUser;
+    if(!uid||!finished()||!state.users.length||!window._betsLoaded||!window._resultsLoaded)return;
+    const key='vp_recap_'+SEASON+'_'+uid;
+    try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){return}
+    setTimeout(()=>open('podium'),700);
+  }
+
+  /* ---------- couronne du champion ---------- */
+  const _lr=lbRow;lbRow=function(u,i,sport){
+    const h=_lr(u,i,sport),c=champions(),ids=sport==='motogp'?c.motogp:sport==='f1'?c.f1:c.all;
+    return ids.includes(u.id)?h.replace('<div class="lb-name">','<div class="lb-name">👑 '):h;
+  };
+  const _lc=lbRowCombined;lbRowCombined=function(u,i){
+    const h=_lc(u,i);return champions().all.includes(u.id)?h.replace('<div class="lb-name">','<div class="lb-name">👑 '):h;
+  };
+  const pn=document.getElementById('profileName');
+  if(pn)new MutationObserver(()=>{
+    const uid=viewingProfileUserId||state.currentUser;
+    if(champions().all.includes(uid)&&!pn.textContent.includes('👑'))pn.textContent+=' 👑';
+  }).observe(pn,{childList:true,characterData:true,subtree:true});
+
+  const _rf=refresh;refresh=function(){_rf.apply(this,arguments);try{maybeAuto()}catch(e){console.warn('recap',e)}};
+  const _rh=renderHome;renderHome=function(){_rh.apply(this,arguments);try{banner()}catch(e){console.warn('banner',e)}};
 })();
 
 /* "Parier →" : ouvre directement le pari du prochain Grand Prix */
